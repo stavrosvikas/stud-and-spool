@@ -39,9 +39,14 @@ main{padding:8px clamp(16px,4vw,48px) 60px;max-width:1280px;margin:auto}
 .chip{padding:7px 14px;font-size:14px}
 .chip.on{background:var(--ink);color:#fff;box-shadow:none}
 .hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:center}
-.preview{background:#fff;border-radius:18px;aspect-ratio:4/3;display:grid;place-items:center;overflow:hidden;position:relative}
-.preview img{max-width:92%;max-height:92%;object-fit:contain;transition:transform .5s}
-.preview:hover img{transform:scale(1.04)}
+.preview{background:#fff;border-radius:18px;aspect-ratio:4/3;overflow:hidden;position:relative;cursor:zoom-in}
+.preview img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:4%;transition:transform .4s}
+.preview:hover img{transform:scale(1.02)}
+.preview .zoom{position:absolute;right:10px;bottom:10px;background:#fffdf8e6;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600;box-shadow:inset 0 0 0 1px var(--line)}
+.part img{cursor:zoom-in}
+#dImg{max-width:min(1200px,96vw);background:#fff}
+#dImg img{display:block;width:100%;max-height:86vh;object-fit:contain;padding:2%}
+#dImg .cap{padding:10px 18px 16px;font-weight:600;display:flex;justify-content:space-between;gap:10px;align-items:center}
 .tag{display:inline-block;font-size:13px;font-weight:600;background:var(--bg);border-radius:999px;padding:3px 10px;color:var(--mut)}
 h2.title{font-size:clamp(26px,3.4vw,40px);line-height:1.05;margin:10px 0 18px;letter-spacing:-1px}
 .big{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:18px}
@@ -119,7 +124,7 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:30px 16px}
 
   <div id="app" class="hidden">
     <div class="card hero">
-      <div class="preview"><img id="img" alt=""></div>
+      <div class="preview" id="prev"><img id="img" alt=""><span class="zoom">⤢ μεγέθυνση</span></div>
       <div>
         <span class="tag" id="sub"></span>
         <h2 class="title" id="name"></h2>
@@ -153,6 +158,7 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:30px 16px}
 </main>
 <footer>Stud &amp; Spool · για προσωπική χρήση · δεν σχετίζεται με τη LEGO Group · δεδομένα από <a href="https://rebrickable.com" target="_blank">Rebrickable</a> και <a href="https://www.ldraw.org" target="_blank">LDraw</a> (CC BY 2.0)</footer>
 
+<dialog id="dImg"><img id="bigImg" alt=""><div class="cap"><span id="bigCap"></span><button class="icon" data-close>✕</button></div></dialog>
 <dialog id="dColor"><div class="dh"><h3 id="dcT"></h3><button class="icon" data-close>✕</button></div><div class="db" id="dcB"></div></dialog>
 
 <dialog id="dSet">
@@ -221,6 +227,9 @@ async function init() {
   const h = decodeURIComponent(location.hash.slice(1)); if (h) go(h);
 }
 $('gear').onclick = () => $('dSet').showModal();
+function zoom(src, cap) { if (!src) return; $('bigImg').src = src; $('bigCap').textContent = cap || ''; $('dImg').showModal(); }
+$('prev').onclick = () => zoom($('img').src, `${S.data.set.set_num} · ${S.data.set.name}`);
+document.addEventListener('click', e => { const im = e.target.closest('.part img'); if (im) { const p = im.closest('.part'); zoom(im.src, p.title); } });
 $('form').onsubmit = e => { e.preventDefault(); go($('num').value); };
 $('scale').onchange = plan;
 
